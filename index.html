@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GlowAI · Shade selection demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#4a1d3a;background:#fff9f6;font:16px Lato,Arial,sans-serif}main{max-width:1160px;margin:auto;padding:4vh 5%;min-height:100vh;display:flex;flex-direction:column}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{padding:15px 0;border-bottom:1px solid #e9d7d3}footer{border-top:1px solid #e9d7d3;border-bottom:0;font-size:14px;color:#794959}
+b.logo{font: bold 28px Georgia,serif;letter-spacing:-1px}small{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;color:#8d4f5a}
+article{flex:1;display:grid;align-items:center;grid-template-columns:1fr 375px;gap:8%;padding:30px 0}h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:clamp(45px,5.3vw,76px);line-height:1.08;letter-spacing:-2px;margin:18px 0}em{color:#a34a60}p{font-size:19px;line-height:1.55;max-width:440px;color:#624852}
+code{font-size:14px;color:#803c52}section{background:white;border-radius:30px;box-shadow:0 20px 60px #70223818;border:1px solid #efddd8;padding:24px;height:566px}
+button{color:inherit;cursor:pointer;background:none;border:0;padding:8px;font:inherit}nav{border-bottom:1px solid #f0e1e3;padding-bottom:9px;margin-bottom:18px}nav button{font-size:14px;font-weight:700}nav button[aria-pressed=true]{border-radius:20px;background:#f8e8e8}
+h2{font-size:26px;margin-bottom:15px}h3{font-size:21px;margin:14px 0 4px}.art{height:170px;border-radius:18px;background:radial-gradient(ellipse at 32% 28%,#fff4ef,#ebc8c1);display:grid;place-items:center;overflow:hidden}
+.compact{height:145px;width:145px;border-radius:50%;background:linear-gradient(135deg,#fff7ed,#bd8276 40%,#f9d9be 62%,#9c5a50);padding:11px;box-shadow:10px 12px 15px #79373744;transform:scaleY(.88) rotate(-22deg)}
+.pigment{width:100%;height:100%;border-radius:50%;border:4px solid #753e3f;box-shadow:inset 4px 5px 10px #450d2244;background:repeating-radial-gradient(#ffffff11 0 1px, transparent 2px 3px),var(--shade)}
+.shades{display:flex;gap:15px;margin:12px 4px 16px}.swatch,.dot{background:var(--shade);border-radius:50%;width:36px;height:36px}.swatch[aria-pressed=true]{outline:2px solid #4a1d3a;outline-offset:3px}
+.primary{color:white;background:#4a1d3a;border-radius:26px;width:100%;font-weight:bold;padding:13px;margin-top:11px}.row{justify-content:flex-start;border-bottom:1px solid #f4e3df;padding:14px 0}.row button{margin-left:auto;text-decoration:underline;font-size:14px}.row span{font-size:14px}.row strong{display:block;margin-bottom:4px}
+section p{font-size:16px}#steps{display:flex;gap:10px;margin-top:34px}#steps button{border-top:3px solid #e5cac9;text-align:left;font-size:14px;padding:12px 0;flex:1}#steps button.on{border-color:#8d4f5a;font-weight:bold}
+@media(max-width:800px){article{display:flex;flex-direction:column;gap:25px}section{width:min(375px,100%);padding:18px}main{padding:10px 4%}h1{font-size:42px}p{font-size:16px}small,footer{font-size:10px}#steps{margin-top:15px}.shades{gap:11px}header small{text-align:right}}
+</style>
+<main><header><b class="logo">GlowAI</b><small>Interactive demo · Sample data</small></header>
+<article><div><small>Product engineering &nbsp; / &nbsp; 01</small>
+<h1>One product.<br><em>Five shades.</em></h1>
+<p id="copy"></p><code id="state"></code>
+<div id="steps"><button onclick="choose(1)">01 &nbsp; Select</button><button onclick="save()">02 &nbsp; Save shade</button><button onclick="render(true)">03 &nbsp; Favorites</button></div></div>
+<section><nav><button id="details" onclick="render(false)">Product Details</button><button id="fav" onclick="render(true)"></button></nav><div id="panel"></div></section></article>
+<footer><span>Khadija Absi &nbsp; / &nbsp; Birzeit University</span><span>Standalone prototype · No live AI</span><button onclick="reset()">Reset ↺</button></footer></main>
+<script>
+const shades = [['Petal','#e8a4a2'],['Rosewood','#b55b69'],['Apricot','#ed956f'],['Mulberry','#863555'],['Terracotta','#b4624a']]
+  .map(([name,color],i)=>({id:'BL-'+(i+1),name,color}));
+const saved = new Set();
+let shade = shades[0];
+const el = id => document.getElementById(id);
+function choose(i){shade=shades[i];render(false)}
+function save(){saved.add(shade.id);render(false)}
+function removeShade(id,list){saved.delete(id);render(list)}
+function reset(){saved.clear();choose(0)}
+function render(list){
+ const selected=saved.has(shade.id);
+ el('fav').textContent='My Favorites ('+saved.size+')';
+ el('fav').setAttribute('aria-pressed',list);
+ el('details').setAttribute('aria-pressed',!list);
+ el('copy').textContent=list?'Each saved shade has its own entry. Remove one and the others stay in your collection.':selected?'Saved '+shade.name+'. Try another shade of the same blush, then open My Favorites to compare them.':'Pick a shade of Cloud Blush. The app keeps the shade ID so you can find the exact color again.';
+ el('state').textContent=list?'Saved IDs   [ '+[...saved].join(', ')+' ]':'shade_id   /   '+shade.id+'   ·   '+(selected?'Saved':'Unsaved');
+ [...el('steps').children].forEach((b,i)=>b.className=i===(list?2:selected?1:0)?'on':'');
+ if(list){
+ el('panel').innerHTML='<h2>My Favorites</h2>'+([...saved].map(id=>{
+ const s=shades.find(x=>x.id===id);
+ return `<div class="row"><div class="dot" style="--shade:${s.color}"></div><span><strong>Cloud Blush</strong>${s.name} · ${id}</span><button onclick="removeShade('${id}',true)">Remove</button></div>`;
+ }).join('')||'<p>No favorites yet. Choose a shade on the product page to get started.</p>')+'<button class="primary" onclick="render(false)">Back to shades</button>';return}
+ el('panel').innerHTML=`<div class="art"><div class="compact"><div class="pigment" style="--shade:${shade.color}"></div></div></div><h3>Cloud Blush</h3><div>Cheeks &nbsp; / &nbsp; Soft matte</div><br><small>Select a shade</small><div class="shades">${shades.map((s,i)=>`<button class="swatch" style="--shade:${s.color}" aria-label="${s.name}" aria-pressed="${s===shade}" onclick="choose(${i})"></button>`).join('')}</div><strong>${shade.name}</strong> &nbsp; · &nbsp; ${shade.id}<button class="primary" onclick="${selected?"removeShade('"+shade.id+"',false)":"save()"}">${selected?'Remove from Favorites':'Save to Favorites'}</button>`;
+}
+reset();
+</script></html>
